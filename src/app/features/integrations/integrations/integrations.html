@@ -1,0 +1,146 @@
+<div class="topbar">
+      <div class="topbar-title">Integrations</div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-sm">View docs</button>
+        <button class="btn btn-primary btn-sm">+ Add connector</button>
+      </div>
+    </div>
+ 
+    <div class="page-content" style="flex-direction:row;gap:18px;overflow:hidden">
+      <!-- Left: catalog -->
+      <div style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:18px">
+        @for (group of connectorGroups; track group.label) {
+          <div>
+            <div class="section-label" style="margin-bottom:10px">{{ group.label }}</div>
+            <div class="conn-grid">
+              @for (c of getGroupConnectors(group.key); track c.id) {
+                <div class="conn-card"
+                     [class.conn-selected]="selectedConnector()?.id === c.id"
+                     [class.conn-connected]="c.status === 'connected'"
+                     (click)="selectConnector(c)">
+                  <div class="conn-top">
+                    <div class="conn-logo" [style.background]="c.brand_color">{{ c.logo_code }}</div>
+                    <span class="badge" [ngClass]="statusBadge(c.status)">{{ statusLabel(c.status) }}</span>
+                  </div>
+                  <div class="conn-name">{{ c.name }}</div>
+                  <div class="conn-sub">{{ c.description }}</div>
+                  <div class="conn-meta">
+                    <span>Txn: <strong>{{ c.transactions }}</strong></span>
+                    <span>Sync: <strong>{{ c.last_sync }}</strong></span>
+                  </div>
+                  <button class="conn-action-btn" [ngClass]="actionBtnClass(c.status)"
+                          (click)="$event.stopPropagation(); handleAction(c)">
+                    {{ actionLabel(c.status) }}
+                  </button>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+ 
+      <!-- Right: config panel -->
+      <div class="config-panel-wrap">
+        @if (!selectedConnector()) {
+          <div class="config-empty">
+            <div style="font-size:32px;margin-bottom:12px;opacity:.4">⚙</div>
+            <div style="font-size:13px;color:var(--text-secondary)">Select a connector to configure</div>
+          </div>
+        } 
+        @else {
+          <div class="config-panel fade-in">
+            <div class="config-header">
+              <div class="conn-logo-sm" [style.background]="selectedConnector()!.brand_color">
+                {{ selectedConnector()!.logo_code }}
+              </div>
+              <div>
+                <div style="font-size:13px;font-weight:600;color:#fff">{{ selectedConnector()!.name }}</div>
+                <div style="font-size:11px;color:var(--text-secondary)">
+                  {{ selectedConnector()!.description }}
+                  @if (selectedConnector()!.status === 'connected') { · <span style="color:var(--green)">connected</span> }
+                </div>
+              </div>
+            </div>
+ 
+            <div class="config-body">
+              <!-- Tabs -->
+              <div class="tab-group" style="margin-bottom:14px">
+                @for (tab of configTabs; track tab.value) {
+                  <button class="tab-btn" [class.active]="activeConfigTab() === tab.value"
+                          (click)="activeConfigTab.set(tab.value)">{{ tab.label }}</button>
+                }
+              </div>
+ 
+              <!-- Connection tab -->
+              @if (activeConfigTab() === 'connection') {
+                <div [formGroup]="connForm" style="display:flex;flex-direction:column;gap:12px">
+                  <div class="form-group">
+                    <label class="form-label">API endpoint</label>
+                    <input class="form-control" formControlName="endpoint" style="font-family:var(--font-mono);font-size:12px"/>
+                  </div>
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                    <div class="form-group">
+                      <label class="form-label">Client ID</label>
+                      <input class="form-control" formControlName="clientId" style="font-size:12px"/>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label">Client secret</label>
+                      <input class="form-control" type="password" formControlName="clientSecret"/>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Sync mode</label>
+                    <select class="form-control" formControlName="syncMode">
+                      <option>Real-time webhook</option>
+                      <option>Every 15 minutes</option>
+                      <option>Every hour</option>
+                    </select>
+                  </div>
+                  <div style="display:flex;gap:8px;margin-top:4px">
+                    <button class="btn btn-sm" style="flex:1" (click)="testConnection()">Test connection</button>
+                    <button class="btn btn-primary btn-sm" style="flex:1" (click)="saveConnection()">Save &amp; connect</button>
+                  </div>
+                  @if (testResult()) {
+                    <div class="test-result" [class.test-ok]="testOk()" [class.test-err]="!testOk()">
+                      {{ testResult() }}
+                    </div>
+                  }
+                </div>
+              }
+ 
+              <!-- Angular 21 tab -->
+              @if (activeConfigTab() === 'angular') {
+                <div>
+                  <div class="diff-label" style="margin-bottom:8px">Standalone module config</div>
+                  <div class="code-block" style="font-size:11px" [innerHTML]="selectedConnector()!.angular_code"></div>
+                  <div class="diff-label" style="margin:12px 0 8px">app.config.ts provider</div>
+                  <!-- <div class="code-block" style="font-size:11px">
+                    <span class="code-key">import</span> { <span class="code-func">provideEdiFlow</span> } <span class="code-key">from</span> <span class="code-string">'&#64;ediflow/angular'</span>;<br>
+                    <span class="code-key">export const</span> appConfig = {<br>
+                    &nbsp;&nbsp;providers: [<span class="code-func">provideEdiFlow</span>({<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;connector: <span class="code-string">'{{ selectedConnector()!.id }}'</span>,<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;mode: <span class="code-string">'standalone'</span><br>
+                    &nbsp;&nbsp;})]<br>
+                    };
+                  </div> -->
+                </div>
+              }
+ 
+              <!-- Python tab -->
+              @if (activeConfigTab() === 'python') {
+                <div>
+                  <div class="diff-label" style="margin-bottom:8px">FastAPI webhook handler</div>
+                  <div class="code-block" style="font-size:11px" [innerHTML]="selectedConnector()!.python_code"></div>
+                  <div class="diff-label" style="margin:12px 0 6px">Live webhook log <span class="pulse-dot" style="margin-left:5px"></span></div>
+                  <div class="webhook-log">
+                    @for (line of webhookLog(); track $index) {
+                      <div [innerHTML]="line"></div>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    </div>

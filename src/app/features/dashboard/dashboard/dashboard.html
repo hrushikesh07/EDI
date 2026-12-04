@@ -1,0 +1,163 @@
+<div class="topbar">
+      <div class="topbar-title">Overview</div>
+      <div class="topbar-right">
+        <input class="search-input" placeholder="Search transactions, partners..." />
+        @if (metrics()?.errors_flagged) {
+          <button class="error-badge" routerLink="/error-recovery">
+            ⚠ {{ metrics()?.errors_flagged }} errors → review
+          </button>
+        }
+        <div class="period-tabs">
+          @for (p of periods; track p.value) {
+            <button class="tab-btn" [class.active]="activePeriod() === p.value"
+                    (click)="activePeriod.set(p.value)">{{ p.label }}</button>
+          }
+        </div>
+      </div>
+    </div>
+ 
+    <div class="page-content">
+      <!-- Metric cards -->
+      <div class="grid-4">
+        <div class="metric-card">
+          <div class="metric-label">Transactions</div>
+          <div class="metric-value">{{ metrics()?.total_transactions | number }}</div>
+          <div class="metric-change metric-up">↑ {{ metrics()?.changes?.transactions }}% vs last week</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Success Rate</div>
+          <div class="metric-value">{{ metrics()?.success_rate }}%</div>
+          <div class="metric-change metric-up">↑ {{ metrics()?.changes?.success_rate }}% vs last week</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Errors Flagged</div>
+          <div class="metric-value" style="color:var(--red)">{{ metrics()?.errors_flagged }}</div>
+          <div class="metric-change metric-down">↑ {{ metrics()?.changes?.errors }} from last week</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Partners Active</div>
+          <div class="metric-value">{{ metrics()?.active_partners }}</div>
+          <div class="metric-change metric-up">+{{ metrics()?.changes?.partners }} onboarded</div>
+        </div>
+      </div>
+ 
+      <!-- Charts row -->
+      <div style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px">
+        <!-- Bar chart -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Transaction Volume</span>
+            <span style="font-size:11px;color:var(--blue);cursor:pointer" routerLink="/transactions">View all →</span>
+          </div>
+          <div class="card-body">
+            <div class="legend">
+              <span class="legend-item"><span class="legend-dot" style="background:var(--blue)"></span>POs (850)</span>
+              <span class="legend-item"><span class="legend-dot" style="background:var(--green)"></span>Invoices (810)</span>
+              <span class="legend-item"><span class="legend-dot" style="background:var(--amber)"></span>ASNs (856)</span>
+            </div>
+            <div class="bar-chart">
+              <div class="y-labels">
+                <span>1.5k</span><span>1k</span><span>500</span><span>0</span>
+              </div>
+              <div class="bars-area">
+                @for (d of volumeData(); track d.day) {
+                  <div class="bar-group">
+                    <div class="bar" [style.height.px]="scale(d.pos, 130)"    style="background:var(--blue)"></div>
+                    <div class="bar" [style.height.px]="scale(d.invoices,130)" style="background:var(--green)"></div>
+                    <div class="bar" [style.height.px]="scale(d.asns, 130)"   style="background:var(--amber)"></div>
+                  </div>
+                }
+              </div>
+            </div>
+            <div class="x-labels">
+              @for (d of volumeData(); track d.day) {
+                <span>{{ d.day }}</span>
+              }
+            </div>
+          </div>
+        </div>
+ 
+        <!-- Donut -->
+        <div class="card">
+          <div class="card-header"><span class="card-title">By Type</span></div>
+          <div class="card-body">
+            <div class="donut-wrap">
+              <svg viewBox="0 0 120 120" style="width:110px;height:110px">
+                <circle cx="60" cy="60" r="44" fill="none" stroke="var(--bg-surface2)" stroke-width="18"/>
+                @for (seg of donutSegments(); track seg.label; let i = $index) {
+                  <circle cx="60" cy="60" r="44" fill="none"
+                    [attr.stroke]="seg.color" stroke-width="18"
+                    [attr.stroke-dasharray]="seg.dash"
+                    [attr.stroke-dashoffset]="seg.offset"
+                    transform="rotate(-90 60 60)"/>
+                }
+                <circle cx="60" cy="60" r="33" fill="var(--bg-surface)"/>
+                <text x="60" y="57" text-anchor="middle" fill="#fff" font-size="14" font-weight="600">
+                  {{ totalTxn() }}
+                </text>
+                <text x="60" y="70" text-anchor="middle" fill="rgba(255,255,255,.4)" font-size="9">total</text>
+              </svg>
+            </div>
+            <div class="donut-legend">
+              @for (s of breakdown(); track s.label) {
+                <div class="donut-legend-row">
+                  <div class="flex-center gap-8">
+                    <span class="legend-dot" [style.background]="s.color"></span>
+                    <span style="font-size:12px;color:var(--text-secondary)">{{ s.label }}</span>
+                  </div>
+                  <span style="font-size:12px;font-weight:600">{{ s.count | number }}</span>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+ 
+      <!-- Bottom row -->
+      <div style="display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px">
+        <!-- Recent transactions -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Recent Transactions</span>
+            <span style="font-size:11px;color:var(--blue);cursor:pointer" routerLink="/transactions">View all</span>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:96px">ID</th>
+                <th>Partner</th>
+                <th style="width:80px">Type</th>
+                <th style="width:80px">Status</th>
+                <th style="width:72px">Time</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (t of recentTxn(); track t.id) {
+                <tr>
+                  <td><span class="mono-id text-blue">{{ t.id }}</span></td>
+                  <td style="font-size:12px">{{ t.partner }}</td>
+                  <td><span style="font-size:11px;color:var(--text-secondary)">{{ t.type }}</span></td>
+                  <td><span class="badge" [ngClass]="statusBadge(t.status)">{{ t.status }}</span></td>
+                  <td style="font-size:11px;color:var(--text-secondary)">{{ t.created_at | timeAgo }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+ 
+        <!-- AI Insights panel -->
+        <div class="ai-panel">
+          <div class="ai-panel-header">
+            <span style="font-size:13px;font-weight:600;color:#fff">AI Insights</span>
+            <span class="live-badge"><span class="pulse-dot"></span> LIVE</span>
+          </div>
+          @for (ins of insights(); track ins.id) {
+            <div class="insight-card" [ngClass]="'insight-' + ins.severity">
+              <div class="insight-type">{{ ins.type | uppercase }}</div>
+              <div class="insight-text">{{ ins.description }}</div>
+              <button class="insight-action">{{ ins.action }} →</button>
+            </div>
+          }
+        </div>
+      </div>
+    </div>

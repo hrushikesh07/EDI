@@ -1,0 +1,140 @@
+<div class="topbar">
+      <div class="topbar-title">AI Insights &amp; Forecasting</div>
+      <span style="font-size:12px;color:var(--text-secondary)">
+        Python Prophet + scikit-learn · Updated 2m ago
+      </span>
+    </div>
+ 
+    <div class="page-content">
+      <!-- Top insight cards -->
+      <div class="grid-4">
+        @for (card of insightCards; track card.type) {
+          <div class="insight-summary-card" [ngClass]="'card-' + card.color">
+            <div class="isc-type">{{ card.type }}</div>
+            <div class="isc-value">{{ card.value }}</div>
+            <div class="isc-desc">{{ card.desc }}</div>
+            <button class="isc-action">{{ card.action }} →</button>
+          </div>
+        }
+      </div>
+ 
+      <!-- Forecast chart + supplier risk -->
+      <div style="display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px">
+        <!-- Forecast -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Demand Forecast — SKU-4421 (Widget Pro)</span>
+            <span style="font-size:11px;color:var(--blue)">Prophet model · 90-day</span>
+          </div>
+          <div class="card-body">
+            <div style="font-size:12px;color:var(--text-secondary);margin-bottom:14px">
+              Actual vs forecast with confidence interval · Python Prophet + FastAPI
+            </div>
+            <!-- SVG forecast chart -->
+            <svg viewBox="0 0 600 160" style="width:100%;height:160px;overflow:visible">
+              <defs>
+                <linearGradient id="fg" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#4F8EF7" stop-opacity=".18"/>
+                  <stop offset="100%" stop-color="#4F8EF7" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <!-- Grid lines -->
+              <line x1="0" y1="40" x2="600" y2="40" stroke="rgba(255,255,255,.05)" stroke-width="1"/>
+              <line x1="0" y1="80" x2="600" y2="80" stroke="rgba(255,255,255,.05)" stroke-width="1"/>
+              <line x1="0" y1="120" x2="600" y2="120" stroke="rgba(255,255,255,.05)" stroke-width="1"/>
+              <!-- Confidence band -->
+              <path d="M0,110 C100,100 200,80 300,60 C380,45 440,30 500,20 L500,5 C440,15 380,28 300,42 C200,62 100,80 0,90 Z"
+                    fill="url(#fg)" opacity=".6"/>
+              <!-- Actual line -->
+              <path d="M0,110 C100,100 200,80 300,60" stroke="#4F8EF7" stroke-width="2" fill="none"/>
+              <!-- Forecast dashed -->
+              <path d="M300,60 C380,45 440,30 500,20 C540,12 580,18 600,22"
+                    stroke="#4F8EF7" stroke-width="1.5" fill="none" stroke-dasharray="5,3" opacity=".7"/>
+              <!-- Today marker -->
+              <line x1="300" y1="0" x2="300" y2="150" stroke="rgba(79,142,247,.35)" stroke-width="1" stroke-dasharray="3,3"/>
+              <text x="306" y="12" fill="rgba(79,142,247,.8)" font-size="10">Today</text>
+              <!-- Risk zone -->
+              <line x1="430" y1="0" x2="430" y2="150" stroke="rgba(247,91,91,.35)" stroke-width="1" stroke-dasharray="3,3"/>
+              <text x="436" y="12" fill="rgba(247,91,91,.8)" font-size="10">Risk zone</text>
+              <!-- Y labels -->
+              <text x="0" y="43" fill="rgba(255,255,255,.3)" font-size="9">1.5k</text>
+              <text x="0" y="83" fill="rgba(255,255,255,.3)" font-size="9">1k</text>
+              <text x="0" y="123" fill="rgba(255,255,255,.3)" font-size="9">500</text>
+              <!-- X labels -->
+              @for (label of xLabels; track label.x) {
+                <text [attr.x]="label.x" y="152" fill="rgba(255,255,255,.3)" font-size="9" text-anchor="middle">{{ label.text }}</text>
+              }
+            </svg>
+            <div style="display:flex;gap:16px;margin-top:8px">
+              <span class="legend-item"><span style="width:16px;height:2px;background:var(--blue);display:inline-block;border-radius:1px;margin-right:4px"></span><span style="font-size:11px;color:var(--text-secondary)">Actual</span></span>
+              <span class="legend-item"><span style="font-size:11px;color:var(--text-secondary)">--- Forecast</span></span>
+              <span class="legend-item"><span style="font-size:11px;color:var(--red)">— Risk threshold</span></span>
+            </div>
+          </div>
+        </div>
+ 
+        <!-- Supplier risk -->
+        <div class="card">
+          <div class="card-header"><span class="card-title">Supplier Risk Score</span></div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:12px">
+            @for (sr of supplierRisks(); track sr.partner_id) {
+              <div style="display:flex;align-items:center;gap:12px">
+                <div class="supplier-logo">{{ sr.partner_name.slice(0,3).toUpperCase() }}</div>
+                <div style="flex:1;min-width:0">
+                  <div style="font-size:12px;font-weight:500;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ sr.partner_name }}</div>
+                  <div class="progress-bar" style="height:5px">
+                    <div class="progress-fill" [style.width.%]="sr.risk_score"
+                         [style.background]="sr.risk_score > 60 ? 'var(--red)' : sr.risk_score > 30 ? 'var(--amber)' : 'var(--green)'"></div>
+                  </div>
+                </div>
+                <span style="font-size:12px;font-weight:600;min-width:32px;text-align:right"
+                      [style.color]="sr.risk_score > 60 ? 'var(--red)' : sr.risk_score > 30 ? 'var(--amber)' : 'var(--green)'">
+                  {{ sr.risk_score }}%
+                </span>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+ 
+      <!-- Live anomaly feed -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">
+            Live Anomaly Feed
+            <span class="live-badge" style="margin-left:8px">
+              <span class="pulse-dot"></span> LIVE
+            </span>
+          </span>
+          <span style="font-size:11px;color:var(--blue);cursor:pointer">View all →</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:0">
+          @for (ins of insights(); track ins.id) {
+            <div class="feed-item">
+              <div class="feed-icon" [ngClass]="'feed-' + ins.severity">
+                @switch (ins.type) {
+                  @case ('anomaly')  { ⚠ }
+                  @case ('forecast') { ↑ }
+                  @case ('recovery') { ✓ }
+                  @default           { ● }
+                }
+              </div>
+              <div style="flex:1">
+                <div style="font-size:13px;font-weight:600;color:#fff;margin-bottom:3px">{{ ins.title }}</div>
+                <div style="font-size:12px;color:var(--text-secondary);line-height:1.5">{{ ins.description }}</div>
+                <div style="display:flex;align-items:center;gap:10px;margin-top:7px">
+                  <span class="badge" [ngClass]="{
+                    'badge-warning': ins.severity === 'warning',
+                    'badge-info':    ins.severity === 'info',
+                    'badge-success': ins.severity === 'success',
+                    'badge-danger':  ins.severity === 'critical'
+                  }">{{ ins.type }}</span>
+                  <span style="font-size:10px;color:var(--text-muted)">{{ ins.created_at | slice:11:16 }}</span>
+                  <button class="btn btn-xs" style="margin-left:auto">{{ ins.action }}</button>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>

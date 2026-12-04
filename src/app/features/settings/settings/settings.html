@@ -1,0 +1,156 @@
+<div class="topbar">
+      <div class="topbar-title">Settings</div>
+      <button class="btn btn-primary btn-sm" (click)="saveAll()">Save changes</button>
+    </div>
+ 
+    <div class="page-content">
+      <div class="settings-layout">
+        <!-- Left column -->
+        <div class="settings-left">
+          <!-- Notifications -->
+          <div class="card">
+            <div class="card-header"><span class="card-title">Notifications &amp; Alerts</span></div>
+            <div class="card-body" style="display:flex;flex-direction:column;gap:0">
+              @for (item of notifItems; track item.key) {
+                <div class="setting-row">
+                  <div>
+                    <div class="setting-label">{{ item.label }}</div>
+                    <div class="setting-sub">{{ item.description }}</div>
+                  </div>
+                  <label class="toggle">
+                    <input type="checkbox"
+                           [checked]="notifSettings()[item.key]"
+                           (change)="toggleNotif(item.key)"/>
+                    <span class="toggle-slider"></span>
+                  </label>
+                </div>
+              }
+            </div>
+          </div>
+ 
+          <!-- API Keys -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">API Keys</span>
+              <button class="btn btn-sm btn-primary" (click)="createApiKey()">+ Generate</button>
+            </div>
+            <div class="card-body" style="display:flex;flex-direction:column;gap:10px">
+              @for (key of apiKeys(); track key.id) {
+                <div class="key-row">
+                  <div>
+                    <div style="font-size:12px;font-weight:500;margin-bottom:3px">{{ key.name }}</div>
+                    <div class="key-value">{{ maskedKey(key.key) }}</div>
+                    <div style="font-size:10px;color:var(--text-muted);margin-top:2px">
+                      Last used {{ key.last_used }}
+                    </div>
+                  </div>
+                  <div style="display:flex;gap:6px">
+                    <button class="btn btn-xs" (click)="copyKey(key.key)">Copy</button>
+                    <button class="btn btn-xs" style="color:var(--red);border-color:rgba(247,91,91,0.3)"
+                            (click)="revokeKey(key.id)">Revoke</button>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+ 
+          <!-- Team -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Team Members</span>
+              <button class="btn btn-sm" (click)="inviteMember()">+ Invite</button>
+            </div>
+            <div class="card-body" style="padding:0">
+              @for (member of teamMembers(); track member.id) {
+                <div class="team-row">
+                  <div class="flex-center gap-12">
+                    <div class="avatar" [style.background]="avatarColor(member.name)">
+                      {{ initials(member.name) }}
+                    </div>
+                    <div>
+                      <div style="font-size:13px;font-weight:500">{{ member.name }}</div>
+                      <div style="font-size:11px;color:var(--text-secondary)">{{ member.email }}</div>
+                    </div>
+                  </div>
+                  <span class="badge" [ngClass]="roleBadge(member.role)">{{ member.role }}</span>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+ 
+        <!-- Right column -->
+        <div class="settings-right">
+          <!-- Plan -->
+          <div class="plan-card">
+            <div class="plan-badge">Growth Plan</div>
+            <div class="plan-price">$999<span class="plan-period">/mo</span></div>
+            <div class="plan-features">
+              @for (feat of planFeatures; track feat) {
+                <div class="plan-feat">✓ {{ feat }}</div>
+              }
+            </div>
+            <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:14px">
+              Upgrade to Enterprise
+            </button>
+          </div>
+ 
+          <!-- Automation -->
+          <div class="card">
+            <div class="card-header"><span class="card-title">AI &amp; Automation</span></div>
+            <div class="card-body" style="display:flex;flex-direction:column;gap:0">
+              @for (item of automationItems; track item.key) {
+                <div class="setting-row">
+                  <div>
+                    <div class="setting-label">{{ item.label }}</div>
+                    <div class="setting-sub">{{ item.description }}</div>
+                  </div>
+                  <label class="toggle">
+                    <input type="checkbox"
+                           [checked]="autoSettings()[item.key]"
+                           (change)="toggleAuto(item.key)"/>
+                    <span class="toggle-slider"></span>
+                  </label>
+                </div>
+              }
+            </div>
+          </div>
+ 
+          <!-- EDI Standards -->
+          <div class="card">
+            <div class="card-header"><span class="card-title">EDI Standards</span></div>
+            <div class="card-body" style="display:flex;flex-direction:column;gap:12px">
+              <div class="form-group">
+                <label class="form-label">Primary standard</label>
+                <select class="form-control">
+                  <option>ANSI X12 004010</option>
+                  <option>ANSI X12 005010</option>
+                  <option>EDIFACT D96A</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Default transport protocol</label>
+                <select class="form-control">
+                  <option>AS2 (recommended)</option>
+                  <option>SFTP</option>
+                  <option>REST API</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Acknowledgement mode</label>
+                <select class="form-control">
+                  <option>Automatic (997 / CONTRL)</option>
+                  <option>Manual review</option>
+                  <option>Disabled</option>
+                </select>
+              </div>
+            </div>
+          </div>
+ 
+          <!-- Save toast -->
+          @if (savedToast()) {
+            <div class="save-toast fade-in">✓ Settings saved successfully</div>
+          }
+        </div>
+      </div>
+    </div>

@@ -1,0 +1,110 @@
+<div class="topbar">
+      <div class="topbar-title">AI Document Processing</div>
+      <button class="btn btn-primary btn-sm" (click)="triggerUpload()">+ Upload document</button>
+    </div>
+    <input #fileInput type="file" accept=".pdf,.csv,.xlsx,.xml,.eml" style="display:none"
+           (change)="onFileSelected($event)"/>
+ 
+    <div class="page-content">
+      <!-- Upload zone -->
+      <div class="upload-zone" (click)="triggerUpload()" (dragover)="$event.preventDefault()" (drop)="onDrop($event)">
+        <div class="upload-icon">↑</div>
+        <div class="upload-title">Drop documents here or click to upload</div>
+        <div class="upload-sub">Python AI backend · FastAPI + GPT-4 + PyTorch · OCR + field extraction</div>
+        <div class="format-list">
+          @for (fmt of formats; track fmt) {
+            <span class="format-chip">{{ fmt }}</span>
+          }
+        </div>
+      </div>
+ 
+      <!-- Documents list -->
+      <div class="card">
+        <div class="card-header"><span class="card-title">Processing Queue</span></div>
+        <table class="data-table">
+          <colgroup>
+            <col><col style="width:100px"><col style="width:120px">
+            <col style="width:100px"><col style="width:110px"><col style="width:90px">
+          </colgroup>
+          <thead>
+            <tr>
+              <th>Filename</th><th>Source</th><th>Partner</th>
+              <th>Doc Type</th><th>Status</th><th>Confidence</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (doc of documents(); track doc.id) {
+              <tr (click)="selectDoc(doc)" style="cursor:pointer"
+                  [class.selected-row]="selectedDoc()?.id === doc.id">
+                <td>
+                  <div style="font-size:13px;font-weight:500">{{ doc.filename }}</div>
+                  <div style="font-size:10px;color:var(--text-muted)">{{ doc.uploaded_at | slice:0:10 }}</div>
+                </td>
+                <td><span class="badge badge-muted" style="font-size:10px">{{ doc.source }}</span></td>
+                <td style="font-size:12px">{{ doc.partner }}</td>
+                <td style="font-size:12px;color:var(--text-secondary)">{{ doc.doc_type }}</td>
+                <td>
+                  <span class="badge" [ngClass]="statusBadge(doc.status)">{{ doc.status }}</span>
+                </td>
+                <td>
+                  <div style="display:flex;align-items:center;gap:6px">
+                    <div class="progress-bar" style="width:50px">
+                      <div class="progress-fill" [style.width.%]="doc.confidence * 100"
+                           [style.background]="doc.confidence > 0.9 ? 'var(--green)' : doc.confidence > 0.7 ? 'var(--amber)' : 'var(--red)'"></div>
+                    </div>
+                    <span style="font-size:11px;color:var(--text-secondary)">{{ (doc.confidence * 100).toFixed(0) }}%</span>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+ 
+      <!-- Extracted fields -->
+      @if (selectedDoc()) {
+        <div class="card fade-in">
+          <div class="card-header">
+            <span class="card-title">Extracted Fields — {{ selectedDoc()!.filename }}</span>
+            <span style="font-size:11px;color:var(--text-secondary)">Python FastAPI · GPT-4 output</span>
+          </div>
+          <table class="data-table">
+            <thead><tr><th>Field</th><th>Extracted Value</th><th>EDI Segment</th><th>Confidence</th><th>Status</th></tr></thead>
+            <tbody>
+              @for (f of selectedDoc()!.extracted_fields; track f.field) {
+                <tr>
+                  <td style="font-weight:500">{{ f.field }}</td>
+                  <td style="font-family:var(--font-mono);font-size:11px">{{ f.value }}</td>
+                  <td style="font-family:var(--font-mono);font-size:11px;color:var(--text-secondary)">{{ f.edi_segment }}</td>
+                  <td>
+                    <div style="display:flex;align-items:center;gap:6px">
+                      <div class="progress-bar" style="width:60px">
+                        <div class="progress-fill" [style.width.%]="f.confidence * 100"
+                             [style.background]="f.confidence > 0.9 ? 'var(--green)' : f.confidence > 0.7 ? 'var(--amber)' : 'var(--red)'"></div>
+                      </div>
+                      <span style="font-size:11px">{{ (f.confidence * 100).toFixed(0) }}%</span>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="badge" [ngClass]="{
+                      'badge-success': f.status === 'ok',
+                      'badge-warning': f.status === 'warning',
+                      'badge-danger':  f.status === 'error'
+                    }">{{ f.status }}</span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+          @if (selectedDoc()!.anomaly_flags.length) {
+            <div style="padding:14px 20px;border-top:.5px solid var(--border);display:flex;flex-direction:column;gap:8px">
+              @for (flag of selectedDoc()!.anomaly_flags; track flag.type) {
+                <div class="anomaly-flag" [ngClass]="'anomaly-' + flag.severity">
+                  <strong>{{ flag.type }}</strong> — {{ flag.detail }}
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>

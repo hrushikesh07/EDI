@@ -1,0 +1,45 @@
+<div class="topbar">
+      <div class="topbar-title">Transactions</div>
+      <div class="tab-group">
+        @for (tab of statusTabs; track tab.value) {
+          <button class="tab-btn" [class.active]="activeStatus() === tab.value"
+                  (click)="activeStatus.set(tab.value); loadTransactions()">{{ tab.label }}</button>
+        }
+      </div>
+    </div>
+    <div class="page-content">
+      <div class="card" style="overflow: auto; max-height: 90vh;">
+        <table class="data-table">
+          <colgroup>
+            <col style="width:100px"><col style="width:130px"><col><col style="width:80px">
+            <col style="width:90px"><col style="width:80px"><col style="width:80px">
+          </colgroup>
+          <thead>
+            <tr>
+              <th>ID</th><th>Partner</th><th>Type</th><th>Protocol</th>
+              <th>Status</th><th>Direction</th><th>Time</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (t of transactions(); track t.id) {
+              <tr>
+                <td><span class="mono-id text-blue">{{ t.id }}</span></td>
+                <td>{{ t.partner }}</td>
+                <td style="font-size:12px;color:var(--text-secondary)">{{ t.type }}</td>
+                <td><span class="badge badge-muted" style="font-size:10px">{{ t.protocol }}</span></td>
+                <td>
+                  <span class="badge" [ngClass]="{
+                    'badge-success': t.status === 'success',
+                    'badge-danger':  t.status === 'error',
+                    'badge-warning': t.status === 'warning',
+                    'badge-info':    t.status === 'processing'
+                  }">{{ t.status }}</span>
+                </td>
+                <td style="font-size:11px;color:var(--text-secondary)">{{ t.direction }}</td>
+                <td style="font-size:11px;color:var(--text-muted)">{{ t.created_at | slice:11:16 }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>

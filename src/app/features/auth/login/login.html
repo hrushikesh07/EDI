@@ -1,0 +1,47 @@
+<div class="login-shell">
+      <div class="login-card fade-in">
+        <div class="login-logo">EDI<span>Flow</span> AI</div>
+        <h2 class="login-title">Welcome back</h2>
+        <p class="login-sub">Sign in to your EDI platform</p>
+ 
+        <div class="demo-chip">
+          Demo: admin&#64;ediflow.ai / password123
+        </div>
+ 
+        <form [formGroup]="form" (ngSubmit)="submit()" class="login-form">
+          <div class="form-group">
+            <label class="form-label">Email address</label>
+            <input class="form-control" type="email" formControlName="email"
+                   placeholder="you@company.com" autocomplete="email"/>
+            @if (form.get('email')?.invalid && form.get('email')?.touched) {
+              <span class="field-error">Valid email required</span>
+            }
+          </div>
+ 
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <input class="form-control" type="password" formControlName="password"
+                   placeholder="••••••••••" autocomplete="current-password"/>
+            @if (form.get('password')?.invalid && form.get('password')?.touched) {
+              <span class="field-error">Password required</span>
+            }
+          </div>
+ 
+          @if (error()) {
+            <div class="error-banner">{{ error() }}</div>
+          }
+ 
+          <button class="btn btn-primary login-btn" type="submit" [disabled]="loading()">
+            @if (loading()) {
+              <span class="spinner"></span> Signing in...
+            } @else {
+              Sign in →
+            }
+          </button>
+        </form>
+ 
+        <div class="login-footer">
+          <span>AI-native EDI · Angular 21 + Python FastAPI</span>
+        </div>
+      </div>
+    </div>

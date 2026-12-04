@@ -1,0 +1,23 @@
+.topbar{height:var(--topbar-height);border-bottom:.5px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 24px;background:var(--bg-surface);flex-shrink:0}
+    .topbar-title{font-size:15px;font-weight:600;color:#fff}
+    .insight-summary-card{border-radius:var(--radius-lg);padding:18px;border:.5px solid}
+    .card-amber{background:rgba(245,166,35,.07);border-color:rgba(245,166,35,.2)}
+    .card-red{background:rgba(247,91,91,.07);border-color:rgba(247,91,91,.2)}
+    .card-blue{background:rgba(79,142,247,.07);border-color:rgba(79,142,247,.2)}
+    .card-green{background:rgba(34,201,138,.07);border-color:rgba(34,201,138,.2)}
+    .isc-type{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;font-weight:700;margin-bottom:8px}
+    .card-amber .isc-type{color:var(--amber)}.card-red .isc-type{color:var(--red)}.card-blue .isc-type{color:var(--blue)}.card-green .isc-type{color:var(--green)}
+    .isc-value{font-size:26px;font-weight:700;color:#fff;margin-bottom:6px;letter-spacing:-.5px}
+    .isc-desc{font-size:12px;color:var(--text-secondary);line-height:1.5;margin-bottom:10px}
+    .isc-action{background:none;border:none;font-size:11px;font-weight:600;cursor:pointer;font-family:var(--font-sans);padding:0}
+    .card-amber .isc-action{color:var(--amber)}.card-red .isc-action{color:var(--red)}.card-blue .isc-action{color:var(--blue)}.card-green .isc-action{color:var(--green)}
+    .supplier-logo{width:32px;height:32px;border-radius:var(--radius-md);background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:var(--text-secondary);flex-shrink:0}
+    .feed-item{display:flex;gap:14px;padding:14px 20px;border-bottom:.5px solid rgba(255,255,255,.04)}
+    .feed-item:last-child{border-bottom:none}
+    .feed-icon{width:34px;height:34px;border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+    .feed-warning{background:rgba(245,166,35,.12);color:var(--amber)}
+    .feed-info{background:rgba(79,142,247,.12);color:var(--blue)}
+    .feed-success{background:rgba(34,201,138,.12);color:var(--green)}
+    .feed-critical{background:rgba(247,91,91,.12);color:var(--red)}
+    .live-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(34,201,138,.1);border:.5px solid rgba(34,201,138,.25);color:var(--green);font-size:10px;padding:2px 8px;border-radius:10px;font-weight:600}
+    .legend-item{display:flex;align-items:center}

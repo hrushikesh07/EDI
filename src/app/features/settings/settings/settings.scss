@@ -1,0 +1,59 @@
+.topbar {
+      height:var(--topbar-height); border-bottom:0.5px solid var(--border);
+      display:flex; align-items:center; justify-content:space-between;
+      padding:0 24px; background:var(--bg-surface); flex-shrink:0;
+    }
+    .topbar-title { font-size:15px; font-weight:600; color:#fff; }
+ 
+    .settings-layout { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:18px; }
+    .settings-left,.settings-right { display:flex; flex-direction:column; gap:16px; }
+ 
+    .setting-row {
+      display:flex; justify-content:space-between; align-items:center;
+      padding:12px 0; border-bottom:0.5px solid var(--border);
+    }
+    .setting-row:last-child { border-bottom:none; }
+    .setting-label { font-size:13px; font-weight:500; margin-bottom:3px; }
+    .setting-sub   { font-size:11px; color:var(--text-secondary); }
+ 
+    .key-row {
+      display:flex; justify-content:space-between; align-items:flex-start;
+      padding:10px; background:var(--bg-surface2);
+      border-radius:var(--radius-md); border:0.5px solid var(--border);
+    }
+ 
+    .key-value {
+      font-family:var(--font-mono); font-size:11px;
+      color:var(--text-secondary);
+    }
+ 
+    .team-row {
+      display:flex; justify-content:space-between; align-items:center;
+      padding:12px 20px; border-bottom:0.5px solid var(--border);
+    }
+    .team-row:last-child { border-bottom:none; }
+ 
+    /* Plan card */
+    .plan-card {
+      background: var(--blue-dim);
+      border: 0.5px solid var(--blue-border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+    }
+    .plan-badge {
+      font-size:11px; font-weight:600; color:var(--blue);
+      text-transform:uppercase; letter-spacing:1px; margin-bottom:8px;
+    }
+    .plan-price {
+      font-size:32px; font-weight:700; color:#fff;
+      letter-spacing:-0.5px; margin-bottom:14px;
+    }
+    .plan-period { font-size:14px; color:var(--text-secondary); font-weight:400; }
+    .plan-features { display:flex; flex-direction:column; gap:8px; }
+    .plan-feat { font-size:12px; color:var(--text-secondary); display:flex; gap:8px; }
+ 
+    .save-toast {
+      background:var(--green-dim); border:0.5px solid rgba(34,201,138,0.3);
+      color:var(--green); padding:12px 16px; border-radius:var(--radius-md);
+      font-size:13px; font-weight:500;
+    }

@@ -1,0 +1,248 @@
+<!-- ── Topbar ── -->
+<div class="topbar">
+  <div class="topbar-left">
+    <span class="topbar-title">EDI ↔ XML / JSON Mapping</span>
+    <div class="doc-type-tabs">
+      @for (dt of docTypes; track dt.value) {
+        <button class="doc-type-btn"
+                [class.active]="activeDocType() === dt.value"
+                (click)="selectDocType(dt.value)">
+          <span class="dt-standard">{{ dt.standard }}</span>
+          <span class="dt-label">{{ dt.label }}</span>
+        </button>
+      }
+    </div>
+  </div>
+  <div class="topbar-right">
+    <button class="btn btn-sm" (click)="exportMapping()">⬇ Export mapping</button>
+    <button class="btn btn-primary btn-sm" [disabled]="translating()" (click)="runTranslation()">
+      {{ translating() ? '⏳ Translating...' : '▶ Run translation' }}
+    </button>
+  </div>
+</div>
+
+<!-- ── Mode selector bar ── -->
+<div class="mode-bar">
+  @for (mode of translateModes; track mode.value) {
+    <button class="mode-btn"
+            [class.active]="translateMode() === mode.value"
+            (click)="selectMode(mode.value)">
+      {{ mode.label }}
+    </button>
+  }
+  <div class="mode-divider"></div>
+  <div class="view-btns">
+    <button class="view-btn" [class.active]="activeView()==='split'"   (click)="activeView.set('split')">Split view</button>
+    <button class="view-btn" [class.active]="activeView()==='rules'"   (click)="activeView.set('rules')">Rules only</button>
+    <button class="view-btn" [class.active]="activeView()==='preview'" (click)="activeView.set('preview')">Preview only</button>
+  </div>
+</div>
+
+<!-- ── Main workspace ── -->
+<div class="workspace" [class.rules-only]="activeView()==='rules'" [class.preview-only]="activeView()==='preview'">
+
+  <!-- ═══ LEFT: Source / Target code panels ═══ -->
+  @if (activeView() !== 'rules') {
+    <div class="code-panels">
+      <!-- Source panel -->
+      <div class="code-panel">
+        <div class="code-panel-header">
+          <span class="panel-label">{{ activeMode().srcLabel }}</span>
+          <div style="display:flex;gap:6px;align-items:center">
+            <span class="format-badge">{{ activeDocType() }}</span>
+            @if (activeSegment()) {
+              <span class="segment-chip">Segment: {{ activeSegment() }}</span>
+            }
+          </div>
+        </div>
+        <div class="code-editor">
+          <div class="line-nums">
+            @for (line of sourceContent().split('\n'); track $index) {
+              <div class="line-num"
+                   [class.line-active]="activeSegment() && line.startsWith(activeSegment())">
+                {{ $index + 1 }}
+              </div>
+            }
+          </div>
+          <pre class="code-body">@for (line of sourceContent().split('\n'); track $index) {
+<span class="code-line"
+      [class.code-line-active]="activeSegment() && line.startsWith(activeSegment())"
+      [class.code-line-segment-id]="isSegmentId(line)">{{ line }}</span>
+}</pre>
+        </div>
+      </div>
+
+      <!-- Divider with arrow -->
+      <div class="panels-divider">
+        <div class="arrow-box">
+          <span class="arrow-label">{{ translateMode() === 'xml_to_edi' ? '←' : '→' }}</span>
+          <span class="arrow-mode">{{ activeMode().label }}</span>
+        </div>
+      </div>
+
+      <!-- Target / output panel -->
+      <div class="code-panel">
+        <div class="code-panel-header">
+          <span class="panel-label">{{ activeMode().dstLabel }}</span>
+          <div style="display:flex;gap:6px;align-items:center">
+            @if (translating()) {
+              <span class="translating-chip">⏳ Translating...</span>
+            } @else if (translateResult()) {
+              <span class="ok-chip">✓ Ready</span>
+            }
+          </div>
+        </div>
+        <div class="code-editor">
+          @if (translateResult()) {
+            <div class="line-nums">
+              @for (line of translateResult().split('\n'); track $index) {
+                <div class="line-num">{{ $index + 1 }}</div>
+              }
+            </div>
+            <pre class="code-body output-code">{{ translateResult() }}</pre>
+          } @else if (translating()) {
+            <div class="translating-placeholder">
+              <div class="translate-spinner"></div>
+              <div style="font-size:12px;color:var(--text-secondary);margin-top:12px">Running translation engine...</div>
+            </div>
+          } @else {
+            <div class="empty-output">
+              Click <strong>▶ Run translation</strong> to see the output
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ═══ RIGHT: Mapping rules ═══ -->
+  @if (activeView() !== 'preview') {
+    <div class="rules-panel">
+      <!-- Rules header -->
+      <div class="rules-header">
+        <div>
+          <span class="rules-title">Mapping Rules</span>
+          <span class="rules-count">{{ filteredRules().length }} / {{ mappingRules().length }}</span>
+        </div>
+        <button class="btn btn-xs btn-success" (click)="showAddRule.set(true)">+ Add rule</button>
+      </div>
+
+      <!-- Search -->
+      <div class="rules-search">
+        <input class="form-control" placeholder="Search source path, segment..."
+               (input)="searchTerm.set($any($event.target).value)"/>
+      </div>
+
+      <!-- Segment filter chips -->
+      <div class="segment-chips">
+        <button class="seg-chip" [class.active]="activeSegment()===''"
+                (click)="activeSegment.set('')">All</button>
+        @for (seg of ediSegments.slice(0,10); track seg) {
+          <button class="seg-chip" [class.active]="activeSegment()===seg"
+                  (click)="activeSegment.set(activeSegment()===seg ? '' : seg)">{{ seg }}</button>
+        }
+      </div>
+
+      <!-- Add rule form -->
+      @if (showAddRule()) {
+        <div class="add-rule-form" [formGroup]="newRuleForm">
+          <div class="add-rule-title">New mapping rule</div>
+          <div class="form-group">
+            <label class="form-label">Source path (EDI segment or XPath)</label>
+            <input class="form-control" formControlName="source_path" placeholder="e.g. BEG02 or /Invoice/Number"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Target path</label>
+            <input class="form-control" formControlName="target_path" placeholder="e.g. /PurchaseOrder/Header/PONumber"/>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">Transform</label>
+              <select class="form-control" formControlName="transform">
+                @for (t of transformTypes; track t.value) {
+                  <option [value]="t.value">{{ t.label }}</option>
+                }
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">EDI segment</label>
+              <select class="form-control" formControlName="edi_segment">
+                <option value="">-- none --</option>
+                @for (s of ediSegments; track s) {
+                  <option [value]="s">{{ s }}</option>
+                }
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Sample value (for testing)</label>
+            <input class="form-control" formControlName="sample" placeholder="e.g. PO-001"/>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-sm" style="flex:1" (click)="showAddRule.set(false)">Cancel</button>
+            <button class="btn btn-primary btn-sm" style="flex:2" (click)="addRule()">Add rule</button>
+          </div>
+        </div>
+      }
+
+      <!-- Rules list -->
+      <div class="rules-list">
+        @for (rule of filteredRules(); track rule.id) {
+          <div class="rule-card"
+               [class.rule-selected]="selectedRule()?.id === rule.id"
+               (click)="selectRule(rule)">
+            <div class="rule-top">
+              <div class="rule-paths">
+                <span class="mono-id src-path" [style.color]="'var(--text-secondary)'">
+                  {{ rule.source_path }}
+                </span>
+                <span class="rule-arrow" [style.color]="transformColor(rule.transform)">→</span>
+                <span class="mono-id dst-path" [style.color]="'var(--blue)'">
+                  {{ rule.target_path | slice:rule.target_path.lastIndexOf('/')+1 }}
+                </span>
+              </div>
+              <button class="delete-btn" (click)="deleteRule(rule.id, $event)">✕</button>
+            </div>
+            <div class="rule-meta">
+              @if (rule.edi_segment) {
+                <span class="rule-tag seg-tag">{{ rule.edi_segment }}</span>
+              }
+              <span class="rule-tag" [style.color]="transformColor(rule.transform)">
+                {{ transformLabel(rule.transform) }}
+              </span>
+              @if (rule.required) {
+                <span class="rule-tag required-tag">required</span>
+              }
+              @if (rule.sample) {
+                <span class="rule-sample">e.g. {{ rule.sample }}</span>
+              }
+            </div>
+
+            <!-- Expanded detail -->
+            @if (selectedRule()?.id === rule.id) {
+              <div class="rule-detail">
+                <div class="detail-row">
+                  <span class="detail-label">Full source path</span>
+                  <span class="mono-id detail-val">{{ rule.source_path }}</span>
+                </div>
+                <div class="detail-row">
+                  <span class="detail-label">Full target path</span>
+                  <span class="mono-id detail-val" style="color:var(--blue)">{{ rule.target_path }}</span>
+                </div>
+                <div class="detail-row">
+                  <span class="detail-label">Transform type</span>
+                  <span class="detail-val" [style.color]="transformColor(rule.transform)">
+                    {{ transformLabel(rule.transform) }}
+                    @if (rule.transform === 'date_format') { — YYYYMMDD ↔ YYYY-MM-DD }
+                    @if (rule.transform === 'number_format') { — strip non-numeric chars }
+                    @if (rule.transform === 'lookup') { — code lookup table }
+                  </span>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>

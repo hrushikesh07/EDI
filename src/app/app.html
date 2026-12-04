@@ -1,0 +1,48 @@
+@if (isAuthPage()) {
+      <router-outlet />
+    } @else {
+      <div class="app-shell">
+        <!-- ── Sidebar ── -->
+        <aside class="sidebar">
+          <div class="sidebar-logo">
+            EDI<span class="logo-accent">Flow</span> AI
+          </div>
+
+          @for (item of navItems; track item.route) {
+            @if (item.section) {
+              <div class="nav-section">{{ item.section }}</div>
+            }
+            <a class="nav-item"
+               [routerLink]="item.route"
+               routerLinkActive="active"
+               [routerLinkActiveOptions]="{ exact: item.route === '/' }">
+              <span class="nav-icon" [innerHTML]="item.icon"></span>
+              <span class="nav-label">{{ item.label }}</span>
+              @if (item.badge) {
+                <span class="nav-badge">{{ item.badge }}</span>
+              }
+            </a>
+          }
+
+          <div class="sidebar-bottom">
+            <div class="user-card">
+              <div class="avatar">{{ userInitials() }}</div>
+              <div class="user-info">
+                <div class="user-name">{{ user()?.name }}</div>
+                <div class="user-plan">{{ user()?.plan }} plan</div>
+              </div>
+              <button class="logout-btn" (click)="logout()" title="Logout">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+                  <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </aside>
+
+        <!-- ── Main ── -->
+        <div class="main-content">
+          <router-outlet />
+        </div>
+      </div>
+    }

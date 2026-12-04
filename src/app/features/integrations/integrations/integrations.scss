@@ -1,0 +1,104 @@
+.topbar {
+      height:var(--topbar-height); border-bottom:0.5px solid var(--border);
+      display:flex; align-items:center; justify-content:space-between;
+      padding:0 24px; background:var(--bg-surface); flex-shrink:0;
+    }
+    .topbar-title { font-size:15px; font-weight:600; color:#fff; }
+ 
+    .conn-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 10px;
+    }
+ 
+    .conn-card {
+      background: var(--bg-surface);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .conn-card:hover     { border-color: var(--border-light); }
+    .conn-selected       { border: 1px solid var(--blue); background: var(--blue-dim); }
+    .conn-connected      { border-color: rgba(34,201,138,0.3); }
+ 
+    .conn-top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:10px; }
+ 
+    .conn-logo {
+      width:38px; height:38px; border-radius:var(--radius-md);
+      display:flex; align-items:center; justify-content:center;
+      font-size:10px; font-weight:600; color:#fff;
+    }
+ 
+    .conn-name { font-size:13px; font-weight:500; color:#fff; margin-bottom:2px; }
+    .conn-sub  { font-size:11px; color:var(--text-secondary); margin-bottom:9px; }
+ 
+    .conn-meta {
+      display:flex; gap:10px; padding-top:9px;
+      border-top:0.5px solid var(--border);
+      font-size:10px; color:var(--text-muted);
+      margin-bottom:8px;
+    }
+    .conn-meta strong { color:var(--text-secondary); }
+ 
+    .conn-action-btn {
+      width:100%; padding:5px; border-radius:var(--radius-md);
+      font-size:11px; font-weight:500; cursor:pointer; font-family:var(--font-sans);
+    }
+    .action-connect { background:var(--blue-dim); color:var(--blue); border:0.5px solid var(--blue-border); }
+    .action-manage  { background:var(--green-dim); color:var(--green); border:0.5px solid rgba(34,201,138,0.3); }
+    .action-error   { background:var(--red-dim);   color:var(--red);   border:0.5px solid rgba(247,91,91,0.3); }
+ 
+    /* Config panel */
+    .config-panel-wrap {
+      width: 340px; flex-shrink: 0;
+      background: var(--bg-surface);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      position: sticky; top: 0;
+      max-height: calc(100vh - var(--topbar-height) - 48px);
+      display: flex; flex-direction: column;
+    }
+ 
+    .config-empty {
+      display:flex; flex-direction:column; align-items:center;
+      justify-content:center; height:100%; padding:32px;
+      text-align:center;
+    }
+ 
+    .config-panel { display:flex; flex-direction:column; height:100%; }
+ 
+    .config-header {
+      display:flex; gap:10px; align-items:center;
+      padding:14px; border-bottom:0.5px solid var(--border);
+    }
+ 
+    .conn-logo-sm {
+      width:30px; height:30px; border-radius:var(--radius-md);
+      display:flex; align-items:center; justify-content:center;
+      font-size:10px; font-weight:600; color:#fff; flex-shrink:0;
+    }
+ 
+    .config-body { padding:14px; overflow-y:auto; flex:1; }
+ 
+    .test-result { padding:8px 10px; border-radius:var(--radius-md); font-size:12px; margin-top:4px; }
+    .test-ok  { background:var(--green-dim); color:var(--green); }
+    .test-err { background:var(--red-dim);   color:var(--red);   }
+ 
+    .webhook-log {
+      background: #07080D;
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      line-height: 1.9;
+      max-height: 140px;
+      overflow-y: auto;
+    }
+ 
+    .diff-label {
+      font-size:10px; text-transform:uppercase; letter-spacing:0.6px; color:var(--text-muted);
+    }

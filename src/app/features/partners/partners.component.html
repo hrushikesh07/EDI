@@ -1,0 +1,293 @@
+<!-- ── Topbar ── -->
+<div class="topbar">
+  <div class="topbar-left">
+    <span class="topbar-title">Partners</span>
+    <span class="badge badge-muted partner-count">{{ partners().length }} partners</span>
+  </div>
+  <div class="topbar-right">
+    <div class="tab-group">
+      @for (tab of statusTabs; track tab.value) {
+        <button class="tab-btn" [class.active]="activeStatus() === tab.value"
+                (click)="activeStatus.set(tab.value)">{{ tab.label }}</button>
+      }
+    </div>
+    <button class="btn btn-primary btn-sm" (click)="openAddPartner()">+ Add partner</button>
+  </div>
+</div>
+
+<div class="partners-layout">
+
+  <!-- ── Left: partner cards grid ── -->
+  <div class="left-col">
+    <div class="partners-grid">
+      @for (p of filteredPartners(); track p.id) {
+        <div class="partner-card"
+             [class.partner-selected]="selectedPartner()?.id === p.id"
+             [class.partner-active]="p.status === 'active'"
+             (click)="selectPartner(p)">
+          <div class="partner-top">
+            <div class="partner-logo" [style.background]="logoColor(p.type)">{{ p.code }}</div>
+            <span class="badge" [ngClass]="statusBadge(p.status)">{{ statusLabel(p.status) }}</span>
+          </div>
+          <div class="partner-name">{{ p.name }}</div>
+          <div class="partner-sub">{{ p.type | titlecase }} · {{ p.edi_standard }} · {{ p.protocol }}</div>
+          <div class="partner-meta">
+            <div class="meta-item">TXN <strong>{{ p.transactions | number }}</strong></div>
+            <div class="meta-item">SLA <strong>{{ p.sla_percent }}%</strong></div>
+            <div class="meta-item">Map <strong>{{ p.mapping_coverage | number:'1.0-0' }}%</strong></div>
+          </div>
+          <div class="progress-bar" style="height:3px;margin-top:8px">
+            <div class="progress-fill" [style.width.%]="p.mapping_coverage"
+                 [style.background]="p.mapping_coverage>80?'var(--green)':p.mapping_coverage>50?'var(--amber)':'var(--red)'">
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- Add card -->
+      <div class="partner-card add-card" (click)="openAddPartner()">
+        <div class="add-icon">+</div>
+        <span>Add partner</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Right: detail panel ── -->
+  <div class="right-col">
+
+    <!-- ADD PARTNER FORM -->
+    @if (showAddForm()) {
+      <div class="detail-panel fade-in">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Add New Partner</div>
+            <div class="panel-sub">Configure a new trading partner EDI connection</div>
+          </div>
+          <button class="btn btn-sm" (click)="showAddForm.set(false)">✕</button>
+        </div>
+        <div class="panel-body" [formGroup]="addForm">
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">Partner name *</label>
+              <input class="form-control" formControlName="name" placeholder="e.g. Walmart Inc."/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Short code *</label>
+              <input class="form-control" formControlName="code" placeholder="WMT" style="text-transform:uppercase"/>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">Partner type</label>
+              <select class="form-control" formControlName="type">
+                <option value="retailer">Retailer</option>
+                <option value="supplier">Supplier</option>
+                <option value="logistics">Logistics</option>
+                <option value="manufacturer">Manufacturer</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">EDI standard</label>
+              <select class="form-control" formControlName="edi_standard">
+                <option value="X12">ANSI X12 (US)</option>
+                <option value="EDIFACT">EDIFACT (International)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Transport protocol</label>
+            <div class="proto-options">
+              @for (proto of protocols; track proto.value) {
+                <div class="proto-opt"
+                     [class.proto-selected]="addForm.get('protocol')?.value === proto.value"
+                     (click)="addForm.patchValue({protocol: proto.value})">
+                  <div class="proto-name">{{ proto.value }}</div>
+                  <div class="proto-desc">{{ proto.desc }}</div>
+                </div>
+              }
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Endpoint URL</label>
+            <input class="form-control" formControlName="endpoint_url"
+                   placeholder="https://partner.as2.example.com/receive"/>
+          </div>
+
+          @if (addError()) {
+            <div class="error-banner">{{ addError() }}</div>
+          }
+
+          <div class="btn-row" style="margin-top:8px">
+            <button class="btn btn-sm" style="flex:1" (click)="showAddForm.set(false)">Cancel</button>
+            <button class="btn btn-primary btn-sm" style="flex:2"
+                    [disabled]="addForm.invalid || saving()"
+                    (click)="createPartner()">
+              {{ saving() ? 'Creating...' : 'Create partner →' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- PARTNER DETAIL -->
+    @else if (selectedPartner()) {
+      <div class="detail-panel fade-in">
+        <!-- Header -->
+        <div class="panel-header">
+          <div class="flex-center gap-12">
+            <div class="partner-logo-lg" [style.background]="logoColor(selectedPartner()!.type)">
+              {{ selectedPartner()!.code }}
+            </div>
+            <div>
+              <div class="panel-title">{{ selectedPartner()!.name }}</div>
+              <div class="panel-sub">
+                {{ selectedPartner()!.type | titlecase }} · {{ selectedPartner()!.edi_standard }} · {{ selectedPartner()!.protocol }}
+              </div>
+            </div>
+          </div>
+          <button class="btn btn-sm" (click)="selectedPartner.set(null)">✕</button>
+        </div>
+
+        <!-- Tab navigation -->
+        <div class="detail-tabs">
+          @for (tab of detailTabs; track tab.value) {
+            <button class="tab-btn" [class.active]="activeDetailTab() === tab.value"
+                    (click)="activeDetailTab.set(tab.value)">{{ tab.label }}</button>
+          }
+        </div>
+
+        <div class="panel-body">
+
+          <!-- Overview tab -->
+          @if (activeDetailTab() === 'overview') {
+            <div class="stat-grid">
+              <div class="stat-card">
+                <div class="stat-label">Transactions</div>
+                <div class="stat-value text-blue">{{ selectedPartner()!.transactions | number }}</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">SLA</div>
+                <div class="stat-value"
+                     [style.color]="selectedPartner()!.sla_percent>98?'var(--green)':selectedPartner()!.sla_percent>90?'var(--amber)':'var(--red)'">
+                  {{ selectedPartner()!.sla_percent }}%
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">Mapping</div>
+                <div class="stat-value"
+                     [style.color]="selectedPartner()!.mapping_coverage>80?'var(--green)':'var(--amber)'">
+                  {{ selectedPartner()!.mapping_coverage | number:'1.0-0' }}%
+                </div>
+              </div>
+            </div>
+            <div class="info-rows">
+              <div class="info-row"><span class="info-label">EDI standard</span><span class="info-val">{{ selectedPartner()!.edi_standard }}</span></div>
+              <div class="info-row"><span class="info-label">Protocol</span><span class="info-val">{{ selectedPartner()!.protocol }}</span></div>
+              <div class="info-row"><span class="info-label">Onboarding step</span><span class="info-val">
+                <span class="badge" [class.badge-success]="selectedPartner()!.onboarding_step==='complete'" [class.badge-warning]="selectedPartner()!.onboarding_step!=='complete'">
+                  {{ selectedPartner()!.onboarding_step }}
+                </span>
+              </span></div>
+              <div class="info-row"><span class="info-label">Last activity</span><span class="info-val">{{ selectedPartner()!.last_activity | slice:0:10 }}</span></div>
+            </div>
+          }
+
+          <!-- Onboarding tab -->
+          @if (activeDetailTab() === 'onboarding') {
+            <div class="stepper">
+              @for (step of onboardingSteps; track step.id) {
+                <div class="step-item"
+                     [class.step-done]="isStepDone(step.key)"
+                     [class.step-active]="isStepActive(step.key)">
+                  <div class="step-circle">{{ isStepDone(step.key) ? '✓' : step.id }}</div>
+                  <div class="step-content">
+                    <div class="step-label">{{ step.label }}</div>
+                    <div class="step-desc">{{ step.desc }}</div>
+                  </div>
+                </div>
+                @if (step.id < onboardingSteps.length) {
+                  <div class="step-line" [class.line-done]="isStepDone(step.key)"></div>
+                }
+              }
+            </div>
+            @if (selectedPartner()!.onboarding_step !== 'complete') {
+              <button class="btn btn-primary btn-sm"
+                      style="width:100%;justify-content:center;margin-top:14px"
+                      [disabled]="mappingLoading()"
+                      (click)="generateMapping()">
+                {{ mappingLoading() ? '⏳ AI generating...' : '✨ Generate AI mapping' }}
+              </button>
+            }
+          }
+
+          <!-- Mapping tab -->
+          @if (activeDetailTab() === 'mapping') {
+            <div class="mapping-toolbar">
+              <span style="font-size:12px;color:var(--text-secondary)">{{ mappingRows().length }} field mappings</span>
+              <button class="btn btn-sm" [disabled]="mappingLoading()" (click)="generateMapping()">
+                {{ mappingLoading() ? '⏳' : '✨ Regenerate' }}
+              </button>
+            </div>
+            @if (mappingRows().length) {
+              <div class="mapping-table">
+                <div class="mapping-header">
+                  <span>Partner field</span><span></span><span>EDI segment</span><span>Conf.</span>
+                </div>
+                @for (row of mappingRows(); track row.src) {
+                  <div class="mapping-row">
+                    <span class="mono-id" style="color:var(--text-secondary)">{{ row.src }}</span>
+                    <span class="arrow">→</span>
+                    <span class="mono-id" style="color:var(--green)">{{ row.dst }}</span>
+                    <span class="badge badge-success" style="font-size:10px">{{ row.conf }}%</span>
+                  </div>
+                }
+              </div>
+            } @else {
+              <div class="empty-mapping">
+                No mappings yet. Go to the Onboarding tab and click Generate AI mapping.
+              </div>
+            }
+          }
+
+          <!-- Test transactions tab -->
+          @if (activeDetailTab() === 'tests') {
+            <div style="display:flex;flex-direction:column;gap:10px">
+              @for (test of testTransactions; track test.id) {
+                <div class="test-row">
+                  <div>
+                    <div class="test-name">{{ test.name }}</div>
+                    <div class="test-desc">{{ test.desc }}</div>
+                  </div>
+                  @if (testResults()[test.id] === 'running') {
+                    <span class="test-status" style="color:var(--amber)">⏳ Running...</span>
+                  } @else if (testResults()[test.id] === 'pass') {
+                    <span class="test-status" style="color:var(--green);font-weight:600">✓ Passed</span>
+                  } @else if (testResults()[test.id] === 'fail') {
+                    <span class="test-status" style="color:var(--red)">✗ Failed</span>
+                  } @else {
+                    <button class="btn btn-xs btn-success" (click)="runTest(test.id)">Run</button>
+                  }
+                </div>
+              }
+              <button class="btn btn-primary btn-sm"
+                      style="margin-top:4px;justify-content:center"
+                      (click)="runAllTests()">Run all tests</button>
+            </div>
+          }
+
+        </div>
+      </div>
+    }
+
+    @else {
+      <div class="empty-panel">
+        <div class="empty-icon">🤝</div>
+        <div class="empty-title">Select a partner</div>
+        <div class="empty-desc">Click any partner card to view details, onboarding progress, EDI mappings, and run test transactions.</div>
+      </div>
+    }
+  </div>
+</div>

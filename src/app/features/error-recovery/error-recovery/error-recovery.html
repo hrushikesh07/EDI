@@ -1,0 +1,161 @@
+<div class="topbar">
+      <div class="topbar-title">Error Recovery Engine</div>
+      <div style="display:flex;gap:10px;align-items:center">
+        <span class="open-count-badge">{{ openCount() }} open errors</span>
+        <button class="btn btn-success btn-sm" (click)="autoFixAll()" [disabled]="fixing()">
+          @if (fixing()) { ⏳ Fixing... } @else { ✓ Auto-fix all }
+        </button>
+      </div>
+    </div>
+ 
+    <div class="page-content">
+      <!-- Metrics -->
+      <div class="grid-4">
+        <div class="metric-card" style="border-color:rgba(247,91,91,0.2)">
+          <div class="metric-label">Open Errors</div>
+          <div class="metric-value" style="color:var(--red)">{{ errMetrics()?.open ?? 0 }}</div>
+          <div class="metric-change" style="color:var(--text-secondary)">Needs attention</div>
+        </div>
+        <div class="metric-card" style="border-color:rgba(245,166,35,0.2)">
+          <div class="metric-label">Auto-Fixing</div>
+          <div class="metric-value" style="color:var(--amber)">{{ errMetrics()?.fixing ?? 0 }}</div>
+          <div class="metric-change" style="color:var(--text-secondary)">Python AI running</div>
+        </div>
+        <div class="metric-card" style="border-color:rgba(34,201,138,0.2)">
+          <div class="metric-label">Fixed Today</div>
+          <div class="metric-value" style="color:var(--green)">{{ errMetrics()?.fixed_today ?? 0 }}</div>
+          <div class="metric-change metric-up">
+            ${{ (errMetrics()?.value_saved ?? 0) / 1000 | number:'1.0-0' }}K saved
+          </div>
+        </div>
+        <div class="metric-card" style="border-color:rgba(79,142,247,0.2)">
+          <div class="metric-label">Retransmitted</div>
+          <div class="metric-value" style="color:var(--blue)">{{ errMetrics()?.retransmitted ?? 0 }}</div>
+          <div class="metric-change" style="color:var(--text-secondary)">Via AS2 + SFTP</div>
+        </div>
+      </div>
+ 
+      <!-- Error queue -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Error Queue</span>
+          <div class="tab-group">
+            @for (tab of tabs; track tab.value) {
+              <button class="tab-btn" [class.active]="activeTab() === tab.value"
+                      (click)="activeTab.set(tab.value)">{{ tab.label }}</button>
+            }
+          </div>
+        </div>
+ 
+        <!-- Progress bar during fix -->
+        @if (progressVisible()) {
+          <div class="progress-area">
+            <div style="font-size:11px;color:var(--text-secondary);margin-bottom:6px">
+              {{ progressLabel() }}
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" [style.width.%]="progressPct()" style="background:var(--green)"></div>
+            </div>
+          </div>
+        }
+ 
+        <table class="data-table">
+          <colgroup>
+            <col style="width:90px"><col style="width:100px"><col style="width:130px">
+            <col style="width:130px"><col><col style="width:110px">
+          </colgroup>
+          <thead>
+            <tr>
+              <th>Error ID</th><th>Transaction</th><th>Partner</th>
+              <th>Type</th><th>Detail</th><th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (err of filteredErrors(); track err.id) {
+              <tr [style.opacity]="err.status === 'fixed' || err.status === 'blocked' ? 0.5 : 1"
+                  [class.selected-row]="selectedError()?.id === err.id">
+                <td><span class="mono-id" style="color:var(--red)">{{ err.id }}</span></td>
+                <td><span class="mono-id" style="color:var(--blue)">{{ err.transaction_id }}</span></td>
+                <td style="font-size:12px">{{ err.partner }}</td>
+                <td>
+                  <span class="badge" [ngClass]="errorTypeBadge(err.error_type)">
+                    {{ errorTypeLabel(err.error_type) }}
+                  </span>
+                </td>
+                <td style="font-size:11px;color:var(--text-secondary)">{{ err.detail }}</td>
+                <td>
+                  @switch (err.status) {
+                    @case ('fixed')   { <span class="ok-tag">✓ Fixed &amp; resent</span> }
+                    @case ('blocked') { <span class="ok-tag">✓ Auto-blocked</span> }
+                    @case ('fixing')  { <span style="font-size:11px;color:var(--amber)">⏳ Fixing...</span> }
+                    @case ('review_needed') {
+                      <button class="btn btn-xs" style="color:var(--amber);border-color:rgba(245,166,35,0.3)"
+                              (click)="showDetail(err)">Review</button>
+                    }
+                    @default {
+                      @if (err.auto_fixable) {
+                        <button class="btn btn-xs btn-success" (click)="fixSingle(err)">
+                          Auto-fix →
+                        </button>
+                      } @else {
+                        <button class="btn btn-xs" (click)="showDetail(err)">View</button>
+                      }
+                    }
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+ 
+        <!-- Detail panel -->
+        @if (selectedError()) {
+          <div class="detail-panel fade-in">
+            <div class="detail-header">
+              <div>
+                <div class="detail-title">
+                  Fix Detail — {{ selectedError()!.id }} · {{ selectedError()!.partner }} · {{ errorTypeLabel(selectedError()!.error_type) }}
+                </div>
+                <div style="font-size:11px;color:var(--text-secondary);margin-top:3px">
+                  Python ML classified → auto-corrected → Celery queued → AS2 retransmit
+                </div>
+              </div>
+              <button class="btn btn-sm" (click)="selectedError.set(null)">✕ Close</button>
+            </div>
+ 
+            <div class="detail-body">
+              <!-- Steps -->
+              <div class="fix-steps">
+                <div style="font-size:12px;font-weight:600;color:#fff;margin-bottom:10px">AI Fix Steps</div>
+                @for (step of selectedError()!.fix_steps; track $index) {
+                  <div class="fix-step">
+                    <div class="step-num">{{ $index + 1 }}</div>
+                    <div class="step-text">{{ step }}</div>
+                  </div>
+                }
+              </div>
+ 
+              <!-- Before -->
+              <div>
+                <div class="diff-label">Before (invalid EDI)</div>
+                <div class="code-block">
+                  @for (line of selectedError()!.before_edi; track $index) {
+                    <div [innerHTML]="line"></div>
+                  }
+                </div>
+              </div>
+ 
+              <!-- After -->
+              <div>
+                <div class="diff-label">After (auto-corrected)</div>
+                <div class="code-block">
+                  @for (line of selectedError()!.after_edi; track $index) {
+                    <div [innerHTML]="line"></div>
+                  }
+                </div>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    </div>

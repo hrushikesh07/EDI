@@ -1,0 +1,67 @@
+
+.topbar {
+      height: var(--topbar-height);
+      border-bottom: 0.5px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 24px; background: var(--bg-surface); flex-shrink: 0;
+    }
+    .topbar-title { font-size: 15px; font-weight: 600; color: #fff; }
+ 
+    .open-count-badge {
+      background: var(--red-dim);
+      border: 0.5px solid rgba(247,91,91,0.3);
+      color: var(--red); padding: 5px 12px;
+      border-radius: var(--radius-md); font-size: 12px; font-weight: 600;
+    }
+ 
+    .progress-area {
+      padding: 10px 20px;
+      border-bottom: 0.5px solid var(--border);
+      background: rgba(34,201,138,0.04);
+    }
+ 
+    .selected-row td { background: rgba(79,142,247,0.05); }
+ 
+    .ok-tag { font-size: 11px; color: var(--green); font-weight: 500; }
+ 
+    .detail-panel {
+      border-top: 0.5px solid rgba(34,201,138,0.3);
+      background: rgba(34,201,138,0.04);
+      padding: 20px;
+    }
+ 
+    .detail-header {
+      display: flex; justify-content: space-between;
+      align-items: flex-start; margin-bottom: 18px;
+    }
+    .detail-title { font-size: 13px; font-weight: 600; color: #fff; }
+ 
+    .detail-body {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 16px;
+    }
+ 
+    .fix-steps { display: flex; flex-direction: column; gap: 8px; }
+ 
+    .fix-step {
+      display: flex; gap: 9px; align-items: flex-start;
+      padding: 9px; border-radius: var(--radius-md);
+      background: rgba(34,201,138,0.06);
+      border: 0.5px solid rgba(34,201,138,0.15);
+    }
+ 
+    .step-num {
+      width: 20px; height: 20px; border-radius: 50%;
+      background: rgba(34,201,138,0.2); color: var(--green);
+      font-size: 9px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; margin-top: 1px;
+    }
+ 
+    .step-text { font-size: 11px; color: rgba(255,255,255,0.6); line-height: 1.5; }
+ 
+    .diff-label {
+      font-size: 10px; text-transform: uppercase; letter-spacing: 0.6px;
+      color: var(--text-muted); margin-bottom: 7px;
+    }
